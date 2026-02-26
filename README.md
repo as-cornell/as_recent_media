@@ -1,20 +1,15 @@
-[![Latest Stable Version](https://poser.pugx.org/as-cornell/as_user_options/v)](https://packagist.org/packages/as-cornell/as_user_options)
-# AS USER OPTIONS (as_user_options)
+[![Latest Stable Version](https://poser.pugx.org/as-cornell/as_recent_media/v)](https://packagist.org/packages/as-cornell/as_user_options)
+# AS RECENT MEDIA (as_recent_media)
 
 ## INTRODUCTION
 
-Provides fine-grained control over links in user toolbar and other user-related configurations.
+Provides a list of recent media report entries from mediareport.as.cornell.edu
 
-- remove access to edit profile and view profile for specific roles
-- Hide user tab for all roles, if checked
-- Hide 'Shortcuts' for all roles, if checked
-- Hide 'Manage' for users who are faculty, student, or staff who are not also editor or contributor
-- Hide 'View profile' for all roles, if checked
-- Hide 'Edit profile' for all roles, if checked
+- provides block recent_media_block
+- provides twig filter parse_media_json
 
 ## CONFIGURATION
 - Enable the module as you would any other module
-- Configure the global module settings: /admin/config/people/as-user-options-settings
 
 ## MAINTAINERS
 
