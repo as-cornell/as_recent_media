@@ -1,0 +1,5 @@
+name: 'A&S Recent Media'
+type: module
+description: 'Provides a list of recent media report entries from mediareport.as.cornell.edu'
+core_version_requirement: ^9.5 || ^10 || ^11
+package: 'AS'

@@ -1,0 +1,90 @@
+<?php
+
+/**
+ * @file
+ * Contains as_recent_media.module.
+ */
+
+use Drupal\Core\Routing\RouteMatchInterface;
+
+
+function as_recent_media_get_json() {
+    //set cache id (verify parameters are safe values to use as cache id)
+    $cid = "as_recent_media:";
+    $recent_media_json = NULL;
+    //check cache
+    if ($cache = \Drupal::cache('data')->get($cid)) {
+        //fetch cache data
+      $recent_media_json = $cache->data;
+    }
+       // if no data check url
+    else {
+    $url = "https://mediareport.as.cornell.edu/recent-media.json";
+    // Create the stream context
+    $context = stream_context_create(array(
+        'http' => array(
+            'timeout' => 2   // Timeout in seconds
+        )
+    ));
+
+    if (($data = @file_get_contents($url, 0, $context)) === false) {
+        //print("<h3>No recent media records available on https://mediareport.as.cornell.edu/recent-media.json</h3>\n");
+        return;
+    } else {
+        $data = @file_get_contents($url, 0, $context);
+    }
+    if (!empty($data)) {
+        $json = json_decode($data, true);
+    }
+    if (!empty($json)) {
+        $recent_media_json = $json;
+        \Drupal::cache('data')
+            ->set($cid, $recent_media_json, time()+3600);
+        }else{
+          //print("<h3>No data available in feed from https://mediareport.as.cornell.edu/recent-media.json</h3>\n");
+          return;
+    
+    }
+    }
+    //return data
+    return $recent_media_json;
+}
+
+function as_recent_media_generate_item_markup($media_data) {
+    // pull out some data from json
+    $markup = "";
+    $title = $media_data['node']['title'];
+    $source = $media_data['node']['media_source'];
+    $link = $media_data['node']['link'];
+    $date = $media_data['node']['field_news_date'];
+    $people = $media_data['node']['related_people'];
+    $departments = $media_data['node']['related_department'];
+    // generate markup
+    $markup = $markup . "<li><a href='" . $link . "'>" . $title . "</a>";
+    $markup = $markup . "<div>" . $source . " - " . $date . "</div>";
+    $markup = $markup . "<div>" . $people;
+    if (!empty($departments)) {
+        $markup = $markup . ", " . $departments;
+        }
+    $markup = $markup ."</div>";
+    $markup = $markup . "</li>";
+
+    return $markup;
+  }
+
+
+/**
+ * Implements hook_help().
+ */
+function as_recent_media_help($route_name, RouteMatchInterface $route_match) {
+  switch ($route_name) {
+    // Main module help for the as_instagram module.
+    case 'help.page.as_recent_media':
+      $output = '';
+      $output .= '<h3>' . t('About') . '</h3>';
+      $output .= '<p>' . t('Provides a block of recent media items pulled from a json feed on https://communications.as.cornell.edu/') . '</p>';
+      return $output;
+
+    default:
+  }
+}
